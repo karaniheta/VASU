@@ -17,6 +17,8 @@ import re
 import webbrowser
 import socket
 import random
+from balancer import format_balanced_equation
+from typer import prompt
 
 logging.basicConfig(
     level=logging.INFO,
@@ -104,7 +106,7 @@ class IntentClassifier:
 
 class ResponseGenerator:
     
-    def __init__(self, ollama_model="llama3.2:1b"):
+    def __init__(self, ollama_model="mistral"):
         self.ollama_model = ollama_model
         self.ollama_url = "http://localhost:11434/api/generate"
         self.response_cache = {}
@@ -129,7 +131,7 @@ class ResponseGenerator:
         }
         
         try:
-            response = requests.post(self.ollama_url, json=payload, timeout=45)
+            response = requests.post(self.ollama_url, json=payload, timeout=120)
             
             if response.status_code == 200:
                 result = response.json().get('response', '').strip()
@@ -186,7 +188,7 @@ class ResponseGenerator:
 
 class VASUChatbot:
     
-    def __init__(self, ollama_model="llama3.2:1b"):
+    def __init__(self, ollama_model="mistral"):
         logger.info("Initializing V.A.H.N.I chatbot...")
 
         self.response_gen = ResponseGenerator(ollama_model)
@@ -369,42 +371,68 @@ class VASUChatbot:
         
         return results
 
+    def is_balancing_query(self, query):
+        q = query.lower()
+        return ('balance' in q or 'balanced' in q) and ('->' in query or '→' in query)
 
     def build_prompt(self, query, retrieved, context_history=None):
         system = (
-            "You are V.A.H.N.I (Virtual Assistant Helping Novel Insights), "
-            "a knowledgeable and friendly chemistry tutor. "
-            "Provide clear, accurate explanations with relevant examples. "
-            "Keep responses concise (3-5 sentences) but informative.\n\n"
+            "You are V.A.H.N.I, a chemistry tutor. "
+            "Answer ONLY the current question asked. "
+            "Do NOT repeat or re-explain any previous topics unless explicitly asked. "
+            "Start your answer directly. No preamble like 'I'd be happy to...' or 'Sure!'. "
+            "Be concise: 4-6 sentences max.\n\n"
+            "For numerical problems:\n"
+            "- Show clear step by step solution\n"
+            "- Strong acids (HCl, HNO3, H2SO4) fully dissociate: [H+] = given concentration directly\n"
+            "- Strong bases (NaOH, KOH) fully dissociate: [OH-] = given concentration directly\n"
+            "- pH = -log[H+], pOH = -log[OH-], pH + pOH = 14\n"
+            "- Never use Kw to find [H+] for strong acids, Kw is only for weak acids/bases\n"
+            "- pH must always be between 0 and 14\n"
+            "- State the final answer clearly at the end\n"
+            "For balancing equations:\n"
+            "- Write the unbalanced equation first\n"
+            "- Count atoms as a simple list, no markdown tables\n"
+            "- Show each balancing step on a new line\n"
+            "- Simplify coefficients to lowest whole number ratio\n"
+            "- Verify by recounting atoms at the end as a simple list\n"
+            "- Never change chemical formulas, only coefficients\n"
+            "- State the final balanced equation on its own line prefixed with 'Balanced:'\n"
+            "If the user asks for an example or clarification, it must relate to the LAST topic discussed in context. "
+            "Never switch to a different topic when asked for an example.\n\n"
         )
 
-        context_parts = []
+        history_block = ""
         if context_history:
-            recent_topics = [h.get('metadata', {}).get('topic', '') 
-                           for h in context_history if h.get('metadata', {}).get('topic')]
-            if recent_topics:
-                context_parts.append(f"Recent topics: {', '.join(recent_topics[-2:])}")
+            recent = context_history[-2:]
+            lines = []
+            for h in recent:
+                q = h.get('query', '')
+                topic = h.get('metadata', {}).get('topic', '')
+                if q:
+                    lines.append(f"- Previously asked about {topic}: {q}")
+            if lines:
+                history_block = "Conversation context (for follow-ups only):\n" + "\n".join(lines) + "\n\n"
 
+        reference = ""
         if retrieved:
             top_item = retrieved[0][2]
             if isinstance(top_item, dict):
                 text = top_item.get('assistant_response', '').strip()
-                if len(text) > 600:
-                    text = text[:600] + "..."
+                if len(text) > 800:
+                    text = text[:800] + "..."
                 if text:
-                    context_parts.append(f"Reference: {text}")
-        
-        context_block = "\n".join(context_parts) if context_parts else "No specific context."
+                    reference = "For balancing equations, show ALL steps exactly as in the reference - atom counting, each balancing step, and final answer.\n"
 
         prompt = (
             system +
-            context_block + "\n\n" +
-            f"Student Question: {query}\n\n" +
-            "Your Response:"
+            history_block +
+            reference +
+            f"Current Question: {query}\n\n" +
+            "Answer:"
         )
-        
         return prompt
-
+    
     def handle_greeting(self, intents):
         return self.response_gen.generate_greeting(self.user_name), {
             'intent': 'greeting',
@@ -452,43 +480,46 @@ class VASUChatbot:
         
         if 'farewell' in intents:
             return self.handle_farewell(intents)
-        
+
+        # Follow-up detection
+        q_lower = query.lower()
+        is_followup = any(w in q_lower for w in [
+            'example', 'give me', 'show me', 'demonstrate',
+            'dont get', "don't get", 'didnt get', "didn't get",
+            'clarify', 'elaborate', 'more detail', 'not understand',
+            'confused', 'again', 'simpler', 'easier'
+        ])
+
+        if is_followup and self.last_topic and self.last_retrieved:
+            prompt = (
+                f"You are V.A.H.N.I, a chemistry tutor.\n"
+                f"The student has been learning about: {self.last_topic}\n"
+                f"They said: '{query}'\n"
+                f"Give a clearer explanation or example ONLY about {self.last_topic}.\n"
+                f"Do NOT bring up any other topic.\n\n"
+                f"Reference: {self.last_retrieved[0][2].get('assistant_response', '')[:400]}\n\n"
+                f"Response:"
+            )
+            response = self.response_gen.generate(prompt, temperature=0.4, max_tokens=400)
+            meta = {
+                'topic': self.last_topic,
+                'time': f"{time.time()-start:.1f}s",
+                'follow_up': True
+            }
+            self.conversation.add_interaction(query, response, meta)
+            return response, meta
+
+        if self.is_balancing_query(query):
+            equation = re.sub(r'(?i)balance\s*(this\s*)?(equation\s*)?:?\s*', '', query).strip()
+            result = format_balanced_equation(equation)
+            if 'error' not in result:
+                return result['steps'], {'topic': 'Balancing Equations', 'time': f"{time.time()-start:.1f}s"}
+
         if len(query.split()) <= 3:
             if 'gratitude' in intents:
                 return self.handle_gratitude(intents)
-            
             if 'confirmation' in intents:
                 return self.handle_confirmation(intents)
-
-        is_clarification = 'clarification' in intents
-        
-        if is_clarification and self.last_topic and self.last_retrieved:
-            logger.info("Handling clarification request")
-
-            retrieved = self.last_retrieved
-            enhanced_query = (
-                f"The student needs more explanation about {self.last_topic}. "
-                f"They ask: {query}. Provide a clearer, more detailed explanation."
-            )
-            
-            context_history = self.conversation.get_context(3)
-            prompt = self.build_prompt(enhanced_query, retrieved, context_history)
-            response = self.response_gen.generate(prompt, temperature=0.4, max_tokens=250)
-            
-            context_item = retrieved[0][2] if len(retrieved) > 0 else {}
-            top_score = float(retrieved[0][1]) if len(retrieved) > 0 else 0.0
-            
-            meta = {
-                'topic': self.last_topic,
-                'chapter': context_item.get('chapter', '') if isinstance(context_item, dict) else '',
-                'score': f"{top_score:.3f}",
-                'time': f"{time.time() - start:.1f}s",
-                'follow_up': True,
-                'intents': intents
-            }
-            
-            self.conversation.add_interaction(query, response, meta)
-            return response, meta
 
         if len(query.split()) <= 2 and 'definition' not in intents:
             topics = self.find_topics(query)
@@ -503,7 +534,6 @@ class VASUChatbot:
                         response += f" ({chapter})"
                     response += "\n"
                 response += "\nWhich topic would you like to learn about?"
-                
                 meta = {
                     'needs_clarification': True,
                     'topics_found': len(topics),
@@ -535,7 +565,7 @@ class VASUChatbot:
         prompt = self.build_prompt(query, retrieved, context_history)
 
         temp = 0.5 if 'example' in intents else 0.3
-        response = self.response_gen.generate(prompt, temperature=temp, max_tokens=220)
+        response = self.response_gen.generate(prompt, temperature=temp, max_tokens=600)
 
         meta = {
             'topic': context_item.get('topic', '') if isinstance(context_item, dict) else '',

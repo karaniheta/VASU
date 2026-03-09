@@ -1619,6 +1619,107 @@
       "entities": ["pH_scale", "acidity", "basicity", "indicators", "measurement"],
       "ncert_reference": "Class 10, Chapter 4",
       "analogy": "pH scale = acidity ruler (measures sourness/slipperiness)"
-    }
+    },
+    {
+    "id": 135,
+    "category": "ncert_class10_concepts",
+    "chapter": "Chemical Reactions and Equations",
+    "topic": "Balancing Equations",
+    "user_query": "balance: Al + HCl → AlCl3 + H2",
+    "assistant_response": "Unbalanced: Al + HCl → AlCl3 + H2\n\nAtom count:\n- Al: 1 (left), 1 (right)\n- Cl: 1 (left), 3 (right)\n- H: 1 (left), 2 (right)\n\nStep 1: Balance Cl — add 3 in front of HCl\nAl + 3HCl → AlCl3 + H2\n- Cl: 3 (left), 3 (right) ✓\n- H: 3 (left), 2 (right) ✗\n\nStep 2: Balance H — LCM of 3 and 2 is 6, so use 6HCl and 3H2\n2Al + 6HCl → 2AlCl3 + 3H2\n- Al: 2 (left), 2 (right) ✓\n- Cl: 6 (left), 6 (right) ✓\n- H: 6 (left), 6 (right) ✓\n\nBalanced: 2Al + 6HCl → 2AlCl3 + 3H2",
+    "intent": "balancing_equation",
+    "entities": [
+      "balancing",
+      "aluminium",
+      "hydrochloric_acid",
+      "aluminium_chloride",
+      "hydrogen"
+    ],
+    "ncert_reference": "Class 10, Chapter 1"
+  },
+  {
+    "id": 136,
+    "category": "ncert_class10_concepts",
+    "chapter": "Chemical Reactions and Equations",
+    "topic": "Balancing Equations",
+    "user_query": "balance: H2 + O2 → H2O",
+    "assistant_response": "Unbalanced: H2 + O2 → H2O\n\nAtom count:\n- H: 2 (left), 2 (right) ✓\n- O: 2 (left), 1 (right) ✗\n\nStep 1: Balance O — add 2 in front of H2O\nH2 + O2 → 2H2O\n- O: 2 (left), 2 (right) ✓\n- H: 2 (left), 4 (right) ✗\n\nStep 2: Balance H — add 2 in front of H2\n2H2 + O2 → 2H2O\n- H: 4 (left), 4 (right) ✓\n- O: 2 (left), 2 (right) ✓\n\nBalanced: 2H2 + O2 → 2H2O",
+    "intent": "balancing_equation",
+    "entities": [
+      "balancing",
+      "hydrogen",
+      "oxygen",
+      "water"
+    ],
+    "ncert_reference": "Class 10, Chapter 1"
+  },
+  {
+    "id": 137,
+    "category": "ncert_class10_concepts",
+    "chapter": "Chemical Reactions and Equations",
+    "topic": "Balancing Equations",
+    "user_query": "balance: Fe + O2 → Fe2O3",
+    "assistant_response": "Unbalanced: Fe + O2 → Fe2O3\n\nAtom count:\n- Fe: 1 (left), 2 (right)\n- O: 2 (left), 3 (right)\n\nStep 1: Balance Fe — LCM of 1 and 2 is 2, add 2 in front of Fe\n2Fe + O2 → Fe2O3\n- Fe: 2 (left), 2 (right) ✓\n- O: 2 (left), 3 (right) ✗\n\nStep 2: Balance O — LCM of 2 and 3 is 6, use 3O2 and 2Fe2O3\n4Fe + 3O2 → 2Fe2O3\n- Fe: 4 (left), 4 (right) ✓\n- O: 6 (left), 6 (right) ✓\n\nBalanced: 4Fe + 3O2 → 2Fe2O3",
+    "intent": "balancing_equation",
+    "entities": [
+      "balancing",
+      "iron",
+      "oxygen",
+      "iron_oxide",
+      "rusting"
+    ],
+    "ncert_reference": "Class 10, Chapter 1"
+  },
+  {
+    "id": 138,
+    "category": "ncert_class10_concepts",
+    "chapter": "Chemical Reactions and Equations",
+    "topic": "Balancing Equations",
+    "user_query": "balance: Na + H2O → NaOH + H2",
+    "assistant_response": "Unbalanced: Na + H2O → NaOH + H2\n\nAtom count:\n- Na: 1 (left), 1 (right) ✓\n- H: 2 (left), 3 (right)\n- O: 1 (left), 1 (right) ✓\n\nStep 1: Balance H — LCM of 2 and 3... try 2NaOH and 1H2\n2Na + 2H2O → 2NaOH + H2\n- Na: 2 (left), 2 (right) ✓\n- H: 4 (left), 4 (right) ✓\n- O: 2 (left), 2 (right) ✓\n\nBalanced: 2Na + 2H2O → 2NaOH + H2",
+    "intent": "balancing_equation",
+    "entities": [
+      "balancing",
+      "sodium",
+      "water",
+      "sodium_hydroxide",
+      "hydrogen"
+    ],
+    "ncert_reference": "Class 10, Chapter 1"
+  },
+  {
+    "id": 139,
+    "category": "ncert_class10_concepts",
+    "chapter": "Chemical Reactions and Equations",
+    "topic": "Balancing Equations",
+    "user_query": "balance: Mg + HCl → MgCl2 + H2",
+    "assistant_response": "Unbalanced: Mg + HCl → MgCl2 + H2\n\nAtom count:\n- Mg: 1 (left), 1 (right) ✓\n- H: 1 (left), 2 (right)\n- Cl: 1 (left), 2 (right)\n\nStep 1: Balance Cl and H together — add 2 in front of HCl\nMg + 2HCl → MgCl2 + H2\n- Mg: 1 (left), 1 (right) ✓\n- H: 2 (left), 2 (right) ✓\n- Cl: 2 (left), 2 (right) ✓\n\nBalanced: Mg + 2HCl → MgCl2 + H2",
+    "intent": "balancing_equation",
+    "entities": [
+      "balancing",
+      "magnesium",
+      "hydrochloric_acid",
+      "magnesium_chloride",
+      "hydrogen"
+    ],
+    "ncert_reference": "Class 10, Chapter 1"
+  },
+  {
+    "id": 140,
+    "category": "ncert_class10_concepts",
+    "chapter": "Chemical Reactions and Equations",
+    "topic": "Balancing Equations",
+    "user_query": "balance: Ca(OH)2 + HCl → CaCl2 + H2O",
+    "assistant_response": "Unbalanced: Ca(OH)2 + HCl → CaCl2 + H2O\n\nAtom count:\n- Ca: 1 (left), 1 (right) ✓\n- O: 2 (left), 1 (right)\n- H: 3 (left), 2 (right)\n- Cl: 1 (left), 2 (right)\n\nStep 1: Balance Cl — add 2 in front of HCl\nCa(OH)2 + 2HCl → CaCl2 + H2O\n- Cl: 2 (left), 2 (right) ✓\n- H: 4 (left), 2 (right) ✗\n- O: 2 (left), 1 (right) ✗\n\nStep 2: Balance O and H — add 2 in front of H2O\nCa(OH)2 + 2HCl → CaCl2 + 2H2O\n- Ca: 1 (left), 1 (right) ✓\n- O: 2 (left), 2 (right) ✓\n- H: 4 (left), 4 (right) ✓\n- Cl: 2 (left), 2 (right) ✓\n\nBalanced: Ca(OH)2 + 2HCl → CaCl2 + 2H2O",
+    "intent": "balancing_equation",
+    "entities": [
+      "balancing",
+      "calcium_hydroxide",
+      "hydrochloric_acid",
+      "calcium_chloride",
+      "water"
+    ],
+    "ncert_reference": "Class 10, Chapter 1"
+  }
   ]
 }
