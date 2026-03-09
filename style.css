@@ -16,7 +16,7 @@ body {
 }
 
 .header {
-  background: #b83b32;
+  background: #7A1E1E;
   color: white;
   padding: 16px;
   text-align: center;
@@ -43,7 +43,7 @@ body {
 }
 
 .user {
-  background: #c44536;
+  background: #7A1E1E;
   color: white;
   align-self: flex-end;
   margin-left: auto;
@@ -65,7 +65,7 @@ body {
 .input-area button {
   margin-left: 8px;
   border: none;
-  background: #c44536;
+  background: #7A1E1E;
   color: white;
   border-radius: 50%;
   width: 36px;
@@ -80,7 +80,7 @@ body {
 }
 
 .actions button {
-  background: #c44536;
+  background: #7A1E1E;
   color: white;
   border: none;
   padding: 6px 10px;
