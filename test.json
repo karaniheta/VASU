@@ -1,0 +1,1 @@
+{"training_data": [{"topic": "pH", "user_query": "what is pH", "assistant_response": "pH is a measure of acidity or alkalinity on a scale from 0 to 14.", "chapter": "Chemistry Basics"}, {"topic": "Atoms", "user_query": "what is an atom", "assistant_response": "An atom is the smallest unit of matter that retains chemical properties.", "chapter": "Atomic Structure"}]}
