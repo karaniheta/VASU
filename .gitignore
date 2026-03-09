@@ -1,0 +1,7 @@
+venv/
+vasu_embeddings_cache.pkl
+vahni.log
+test.json
+__pycache__/
+*.pyc
+.DS_Store
