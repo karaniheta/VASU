@@ -117,7 +117,7 @@ class _VahniChatScreenState extends State<VahniChatScreen> {
         child: Text(
           text,
           style: TextStyle(
-            color: isMe ? Colors.white : Colors.white,
+            color: isMe ? Colors.white : Colors.black87,
             fontSize: 15,
           ),
         ),
